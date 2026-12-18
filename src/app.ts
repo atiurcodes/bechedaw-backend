@@ -1,0 +1,66 @@
+import cors from "cors"
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express"
+import { toNodeHandler } from "better-auth/node"
+import { getAuth } from "./config/auth.js"
+import { connectDB } from "./config/db.js"
+import { env } from "./config/env.js"
+
+const app = express()
+
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+)
+
+// Ensure MongoDB connection is ready before Better Auth or API routes execute
+app.use(async (_req: Request, _res: Response, next: NextFunction) => {
+  try {
+    await connectDB()
+    next()
+  } catch (error) {
+    next(error)
+  }
+})
+
+// Mount Better Auth handler BEFORE express.json()
+app.all("/api/auth/*splat", (req: Request, res: Response, next: NextFunction) => {
+  const handler = toNodeHandler(getAuth())
+  Promise.resolve(handler(req, res)).catch(next)
+})
+
+app.use(express.json())
+
+app.get("/api/health", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "Bechedaw API is running",
+  })
+})
+
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: "API route not found",
+  })
+})
+
+app.use(
+  (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const message =
+      err instanceof Error ? err.message : "Internal server error"
+    res.status(500).json({
+      success: false,
+      message,
+    })
+  }
+)
+
+export default app
