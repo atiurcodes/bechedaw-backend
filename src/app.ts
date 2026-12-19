@@ -8,6 +8,9 @@ import { toNodeHandler } from "better-auth/node"
 import { getAuth } from "./config/auth.js"
 import { connectDB } from "./config/db.js"
 import { env } from "./config/env.js"
+import categoryRoutes from "./modules/categories/category.routes.js"
+import listingRoutes from "./modules/listings/listing.routes.js"
+import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplication.routes.js"
 
 const app = express()
 
@@ -44,6 +47,10 @@ app.get("/api/health", (_req: Request, res: Response) => {
     message: "Bechedaw API is running",
   })
 })
+
+app.use("/api/categories", categoryRoutes)
+app.use("/api/listings", listingRoutes)
+app.use("/api/seller-applications", sellerApplicationRoutes)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({

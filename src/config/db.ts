@@ -1,6 +1,8 @@
 import mongoose from "mongoose"
 import { env } from "./env.js"
 
+const DB_NAME = "bechedawDB"
+
 interface MongooseCache {
   conn: typeof mongoose | null
   promise: Promise<typeof mongoose> | null
@@ -24,6 +26,7 @@ export async function connectDB(): Promise<typeof mongoose> {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(env.MONGODB_URI, {
+      dbName: DB_NAME,
       bufferCommands: false,
     })
   }
@@ -46,5 +49,5 @@ export function getMongoClient() {
 }
 
 export function getMongoDb() {
-  return getMongoClient().db()
+  return getMongoClient().db(DB_NAME)
 }
