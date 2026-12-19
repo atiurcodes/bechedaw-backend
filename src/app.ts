@@ -13,6 +13,7 @@ import listingRoutes from "./modules/listings/listing.routes.js"
 import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplication.routes.js"
 import orderRoutes from "./modules/orders/order.routes.js"
 import reviewRoutes from "./modules/reviews/review.routes.js"
+import analyticsRoutes from "./modules/analytics/analytics.routes.js"
 
 const app = express()
 
@@ -55,6 +56,7 @@ app.use("/api/listings", listingRoutes)
 app.use("/api/seller-applications", sellerApplicationRoutes)
 app.use("/api/orders", orderRoutes)
 app.use("/api/reviews", reviewRoutes)
+app.use("/api/analytics", analyticsRoutes)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
