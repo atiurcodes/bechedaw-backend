@@ -11,6 +11,7 @@ import { env } from "./config/env.js"
 import categoryRoutes from "./modules/categories/category.routes.js"
 import listingRoutes from "./modules/listings/listing.routes.js"
 import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplication.routes.js"
+import orderRoutes from "./modules/orders/order.routes.js"
 
 const app = express()
 
@@ -51,6 +52,7 @@ app.get("/api/health", (_req: Request, res: Response) => {
 app.use("/api/categories", categoryRoutes)
 app.use("/api/listings", listingRoutes)
 app.use("/api/seller-applications", sellerApplicationRoutes)
+app.use("/api/orders", orderRoutes)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
