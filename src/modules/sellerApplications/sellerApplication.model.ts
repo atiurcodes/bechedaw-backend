@@ -1,4 +1,8 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose"
+import mongoose, {
+  Schema,
+  model,
+  type InferSchemaType,
+} from "mongoose"
 
 const sellerApplicationSchema = new Schema(
   {
@@ -48,5 +52,5 @@ export type SellerApplicationDocument = InferSchemaType<
 >
 
 export const SellerApplication =
-  models.SellerApplication ||
+  mongoose.models.SellerApplication ||
   model("SellerApplication", sellerApplicationSchema, "sellerApplications")

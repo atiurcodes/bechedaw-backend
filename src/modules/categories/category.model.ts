@@ -1,4 +1,8 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose"
+import mongoose, {
+  Schema,
+  model,
+  type InferSchemaType,
+} from "mongoose"
 
 const categorySchema = new Schema(
   {
@@ -32,4 +36,5 @@ const categorySchema = new Schema(
 export type CategoryDocument = InferSchemaType<typeof categorySchema>
 
 export const Category =
-  models.Category || model("Category", categorySchema, "categories")
+  mongoose.models.Category ||
+  model("Category", categorySchema, "categories")

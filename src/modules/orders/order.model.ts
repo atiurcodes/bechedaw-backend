@@ -1,4 +1,8 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose"
+import mongoose, {
+  Schema,
+  model,
+  type InferSchemaType,
+} from "mongoose"
 
 const orderSchema = new Schema(
   {
@@ -59,4 +63,5 @@ orderSchema.index({ sellerId: 1, createdAt: -1 })
 
 export type OrderDocument = InferSchemaType<typeof orderSchema>
 
-export const Order = models.Order || model("Order", orderSchema, "orders")
+export const Order =
+  mongoose.models.Order || model("Order", orderSchema, "orders")

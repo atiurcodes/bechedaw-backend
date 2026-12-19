@@ -1,4 +1,8 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose"
+import mongoose, {
+  Schema,
+  model,
+  type InferSchemaType,
+} from "mongoose"
 
 const listingSchema = new Schema(
   {
@@ -73,4 +77,5 @@ listingSchema.index({ status: 1, views: -1 })
 export type ListingDocument = InferSchemaType<typeof listingSchema>
 
 export const Listing =
-  models.Listing || model("Listing", listingSchema, "listings")
+  mongoose.models.Listing ||
+  model("Listing", listingSchema, "listings")
