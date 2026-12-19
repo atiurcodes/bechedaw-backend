@@ -14,6 +14,7 @@ import sellerApplicationRoutes from "./modules/sellerApplications/sellerApplicat
 import orderRoutes from "./modules/orders/order.routes.js"
 import reviewRoutes from "./modules/reviews/review.routes.js"
 import analyticsRoutes from "./modules/analytics/analytics.routes.js"
+import userRoutes from "./modules/users/user.routes.js"
 
 const app = express()
 
@@ -57,6 +58,7 @@ app.use("/api/seller-applications", sellerApplicationRoutes)
 app.use("/api/orders", orderRoutes)
 app.use("/api/reviews", reviewRoutes)
 app.use("/api/analytics", analyticsRoutes)
+app.use("/api/users", userRoutes)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({

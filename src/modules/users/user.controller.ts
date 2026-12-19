@@ -1,0 +1,133 @@
+import type { NextFunction, Request, Response } from "express"
+import * as userService from "./user.service.js"
+
+export async function getWishlist(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const listings = await userService.getWishlist(req.user!.id)
+    res.status(200).json({ success: true, data: listings })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function toggleWishlist(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await userService.toggleWishlist(
+      req.user!.id,
+      String(req.params.listingId)
+    )
+
+    if (!result.success) {
+      res
+        .status(404)
+        .json({ success: false, message: "Listing not found" })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message: result.wishlisted
+        ? "Added to wishlist"
+        : "Removed from wishlist",
+      data: {
+        wishlisted: result.wishlisted,
+        wishlistCount: result.wishlistCount,
+      },
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function getUsers(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1)
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20))
+
+    const result = await userService.queryUsers({
+      search:
+        typeof req.query.search === "string"
+          ? req.query.search.trim()
+          : undefined,
+      role:
+        typeof req.query.role === "string" ? req.query.role : undefined,
+      page,
+      limit,
+    })
+
+    res.status(200).json({
+      success: true,
+      data: result.users,
+      meta: result.meta,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function updateUserBan(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await userService.toggleUserBan(
+      String(req.params.id),
+      req.body.isBanned
+    )
+
+    if (!result.updated) {
+      res
+        .status(404)
+        .json({ success: false, message: "User not found" })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message: req.body.isBanned
+        ? "User banned successfully"
+        : "User unbanned successfully",
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function promoteUserToSeller(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await userService.promoteToSeller(
+      String(req.params.id)
+    )
+
+    if (!result.updated) {
+      res
+        .status(404)
+        .json({ success: false, message: "User not found" })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User promoted to seller",
+    })
+  } catch (error) {
+    next(error)
+  }
+}
