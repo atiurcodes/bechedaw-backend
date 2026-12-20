@@ -15,6 +15,9 @@ import orderRoutes from "./modules/orders/order.routes.js"
 import reviewRoutes from "./modules/reviews/review.routes.js"
 import analyticsRoutes from "./modules/analytics/analytics.routes.js"
 import userRoutes from "./modules/users/user.routes.js"
+import paymentRoutes, {
+  stripeWebhookHandler,
+} from "./modules/payments/payment.routes.js"
 
 const app = express()
 
@@ -43,6 +46,14 @@ app.all("/api/auth/*splat", (req: Request, res: Response, next: NextFunction) =>
   Promise.resolve(handler(req, res)).catch(next)
 })
 
+// Stripe webhook needs the RAW body for signature verification, so it must be
+// mounted before express.json() consumes the request body.
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  stripeWebhookHandler
+)
+
 app.use(express.json())
 
 app.get("/api/health", (_req: Request, res: Response) => {
@@ -59,6 +70,7 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/reviews", reviewRoutes)
 app.use("/api/analytics", analyticsRoutes)
 app.use("/api/users", userRoutes)
+app.use("/api/payments", paymentRoutes)
 
 app.use((_req: Request, res: Response) => {
   res.status(404).json({

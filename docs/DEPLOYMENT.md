@@ -24,6 +24,7 @@ Configure all secrets in Vercel Project Settings → Environment Variables:
 | `BETTER_AUTH_URL` | Deployed `api/` Vercel URL |
 | `STRIPE_SECRET_KEY` | Stripe secret key |
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret for production endpoint |
+| `STRIPE_CURRENCY` | Checkout currency code (defaults to `bdt`) |
 | `GEMINI_API_KEY` | Google Gemini API key |
 
 *(Media storage environment variables will be added once the `OPEN DECISION` in [`ARCHITECTURE.md`](./ARCHITECTURE.md) is resolved.)*

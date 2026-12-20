@@ -24,4 +24,11 @@ export const env = {
     "BETTER_AUTH_URL",
     `http://localhost:${process.env.PORT ?? 5000}`
   ).replace(/\/+$/, ""),
+  // Stripe keys are optional at boot (added later via .env); payment endpoints
+  // return a clear "not configured" error until both values are present.
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? "",
+  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+  STRIPE_CURRENCY: (
+    process.env.STRIPE_CURRENCY ?? "bdt"
+  ).toLowerCase(),
 } as const
