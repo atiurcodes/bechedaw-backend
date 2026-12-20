@@ -128,7 +128,7 @@ export async function updateOrderStatus(
     }
   }
 
-  if (status === "delivered" && !isBuyer && !isAdmin) {
+  if (status === "delivered" && !isBuyer && !isSeller && !isAdmin) {
     return {
       updated: false as const,
       reason: "FORBIDDEN" as const,
@@ -139,6 +139,44 @@ export async function updateOrderStatus(
     return {
       updated: false as const,
       reason: "FORBIDDEN" as const,
+    }
+  }
+
+  // Refunds are processed by admins only (payment gateway side).
+  if (status === "refunded" && !isAdmin) {
+    return {
+      updated: false as const,
+      reason: "FORBIDDEN" as const,
+    }
+  }
+
+  // Lifecycle guards: cancelled is terminal, shipping requires a paid +
+  // confirmed order, and delivery requires the order to be shipped.
+  if (order.status === "cancelled") {
+    return {
+      updated: false as const,
+      reason: "ORDER_CANCELLED" as const,
+    }
+  }
+
+  if (
+    status === "shipped" &&
+    !(order.status === "confirmed" && order.paymentStatus === "paid")
+  ) {
+    return {
+      updated: false as const,
+      reason: "NOT_READY_TO_SHIP" as const,
+    }
+  }
+
+  if (
+    status === "delivered" &&
+    order.status !== "shipped" &&
+    order.status !== "delivered"
+  ) {
+    return {
+      updated: false as const,
+      reason: "NOT_SHIPPED" as const,
     }
   }
 

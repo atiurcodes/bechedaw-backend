@@ -118,6 +118,18 @@ export async function updateOrderStatus(
           code: 400,
           msg: "Order is already delivered",
         },
+        ORDER_CANCELLED: {
+          code: 400,
+          msg: "Cancelled orders cannot be updated",
+        },
+        NOT_READY_TO_SHIP: {
+          code: 400,
+          msg: "Order must be paid and confirmed before shipping",
+        },
+        NOT_SHIPPED: {
+          code: 400,
+          msg: "Order must be shipped before it can be delivered",
+        },
       }
       const info =
         messages[result.reason] || { code: 400, msg: "Update failed" }
