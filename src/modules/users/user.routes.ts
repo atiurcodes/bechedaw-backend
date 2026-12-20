@@ -24,6 +24,28 @@ router.post(
   userController.toggleWishlist
 )
 
+// Current user (static path — must precede /:id)
+const updateMeSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100),
+    // Empty string is allowed so a saved avatar can be cleared.
+    image: z.string().trim().max(500),
+    phone: z.string().trim().max(30),
+    address: z.string().trim().max(300),
+    businessName: z.string().trim().min(2).max(120),
+    businessDescription: z.string().trim().min(10).max(2000),
+  })
+  .partial()
+
+router.get("/me", authenticate, userController.getCurrentUser)
+
+router.patch(
+  "/me",
+  authenticate,
+  validateBody(updateMeSchema),
+  userController.updateCurrentUser
+)
+
 // Admin only
 router.get(
   "/",

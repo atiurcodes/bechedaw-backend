@@ -47,6 +47,66 @@ export async function toggleWishlist(
   }
 }
 
+export async function getCurrentUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const user = await userService.getCurrentUser(req.user!.id)
+
+    if (!user) {
+      res
+        .status(404)
+        .json({ success: false, message: "User not found" })
+      return
+    }
+
+    res.status(200).json({ success: true, data: user })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function updateCurrentUser(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await userService.updateCurrentUser(
+      req.user!.id,
+      req.body
+    )
+
+    if (!result.updated) {
+      const messages: Record<
+        string,
+        { code: number; msg: string }
+      > = {
+        INVALID_ID: { code: 400, msg: "Invalid user ID" },
+        NOT_FOUND: { code: 404, msg: "User not found" },
+        NO_CHANGES: { code: 400, msg: "No updatable fields provided" },
+      }
+      const info =
+        messages[result.reason] || { code: 400, msg: "Update failed" }
+      res
+        .status(info.code)
+        .json({ success: false, message: info.msg })
+      return
+    }
+
+    const user = await userService.getCurrentUser(req.user!.id)
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: user,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 export async function getUsers(
   req: Request,
   res: Response,

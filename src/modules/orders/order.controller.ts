@@ -102,7 +102,6 @@ export async function updateOrderStatus(
       req.user!.role,
       req.body.status
     )
-
     if (!result.updated) {
       const messages: Record<
         string,
@@ -149,6 +148,24 @@ export async function updateOrderStatus(
   }
 }
 
+// Semantic status endpoints (PATCH /:id/ship, /:id/deliver, /:id/refund):
+// force the target status onto the request and delegate to the shared
+// handler so every role check + lifecycle guard runs in one place.
+function withForcedStatus(status: string) {
+  return async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    req.body = { status }
+    await updateOrderStatus(req, res, next)
+  }
+}
+
+export const shipOrder = withForcedStatus("shipped")
+export const deliverOrder = withForcedStatus("delivered")
+export const refundOrder = withForcedStatus("refunded")
+
 export async function getAdminOrders(
   req: Request,
   res: Response,
@@ -178,6 +195,14 @@ export async function getAdminOrders(
       sellerId:
         typeof req.query.sellerId === "string"
           ? req.query.sellerId.trim()
+          : undefined,
+      from:
+        typeof req.query.from === "string"
+          ? req.query.from.trim()
+          : undefined,
+      to:
+        typeof req.query.to === "string"
+          ? req.query.to.trim()
           : undefined,
       page,
       limit,

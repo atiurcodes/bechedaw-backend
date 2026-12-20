@@ -18,14 +18,14 @@ router.post(
   orderController.createOrder
 )
 
-router.get("/mine", authenticate, orderController.getMyOrders)
+router.get("/my-orders", authenticate, orderController.getMyOrders)
 
 // Seller routes
-router.get("/seller", authenticate, orderController.getSellerOrders)
+router.get("/my-sales", authenticate, orderController.getSellerOrders)
 
 // Admin routes
 router.get(
-  "/admin/all",
+  "/",
   authenticate,
   authorize("admin"),
   orderController.getAdminOrders
@@ -34,7 +34,15 @@ router.get(
 // Order details (buyer, seller, or admin — checked in service)
 router.get("/:id", authenticate, orderController.getOrderDetails)
 
-// Update status (role check in service)
+// Semantic status transitions (role + lifecycle checks in service)
+router.patch("/:id/ship", authenticate, orderController.shipOrder)
+
+router.patch("/:id/deliver", authenticate, orderController.deliverOrder)
+
+router.patch("/:id/refund", authenticate, orderController.refundOrder)
+
+// Generic status update (role check in service) — e.g. a buyer cancels
+// an unpaid order before the seller ships it.
 router.patch(
   "/:id/status",
   authenticate,

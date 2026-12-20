@@ -222,6 +222,8 @@ export async function queryAdminOrders(params: {
   search?: string
   buyerId?: string
   sellerId?: string
+  from?: string
+  to?: string
   page: number
   limit: number
 }) {
@@ -231,6 +233,15 @@ export async function queryAdminOrders(params: {
   if (params.paymentStatus) filter.paymentStatus = params.paymentStatus
   if (params.buyerId) filter.buyerId = params.buyerId
   if (params.sellerId) filter.sellerId = params.sellerId
+
+  if (params.from || params.to) {
+    const createdAt: Record<string, Date> = {}
+    const from = params.from ? new Date(params.from) : null
+    const to = params.to ? new Date(params.to) : null
+    if (from && !Number.isNaN(from.getTime())) createdAt.$gte = from
+    if (to && !Number.isNaN(to.getTime())) createdAt.$lte = to
+    if (Object.keys(createdAt).length > 0) filter.createdAt = createdAt
+  }
 
   if (params.search) {
     const regex = new RegExp(

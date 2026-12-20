@@ -118,8 +118,9 @@ Managed by **Better Auth** (`REQUIRES VERIFICATION` for exact Express route beha
 | `GET` | `/api/orders/:id` | Buyer / Seller (Owner) / Admin | View single order details |
 | `PATCH` | `/api/orders/:id/ship` | Approved Seller (Owner) | Mark paid/confirmed order as `shipped` |
 | `PATCH` | `/api/orders/:id/deliver` | Buyer (Owner) / Approved Seller (Owner) | Mark shipped order as `delivered` |
-| `GET` | `/api/orders` | Admin | List/search/filter all platform orders (`?status=&paymentStatus=&sellerId=&from=&to=`) |
+| `GET` | `/api/orders` | Admin | List/search/filter all platform orders (`?status=&paymentStatus=&search=&buyerId=&sellerId=&from=&to=&page=&limit=`) |
 | `PATCH` | `/api/orders/:id/refund` | Admin | Handle refund request (`status: refunded`, `paymentStatus: refunded`) |
+| `PATCH` | `/api/orders/:id/status` | Buyer / Seller / Admin (role check per status) | Generic status update (e.g. buyer cancels own `unpaid` order before shipping); same lifecycle guards as the semantic endpoints |
 
 ---
 
