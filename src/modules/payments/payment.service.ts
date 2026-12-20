@@ -79,8 +79,8 @@ export async function createCheckoutSession(
     ],
     metadata: { orderId: String(order._id) },
     client_reference_id: String(order._id),
-    success_url: `${env.CLIENT_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.CLIENT_URL}/checkout/cancel?orderId=${order._id}&listingId=${listing._id}`,
+    success_url: `${env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${env.CLIENT_URL}/payment/cancel?orderId=${order._id}&listingId=${listing._id}`,
   })
 
   if (!session.url) {
