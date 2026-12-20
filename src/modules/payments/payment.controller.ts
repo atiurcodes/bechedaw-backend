@@ -191,6 +191,10 @@ export async function getAllPayments(
         typeof req.query.status === "string"
           ? req.query.status
           : undefined,
+      search:
+        typeof req.query.search === "string"
+          ? req.query.search.trim()
+          : undefined,
       page,
       limit,
     })

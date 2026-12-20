@@ -126,6 +126,7 @@ export async function getAdminStats() {
     revenueResult,
     pendingApplications,
     monthlyOrders,
+    monthlyListings,
     topCategories,
   ] = await Promise.all([
     db.collection("user").countDocuments(),
@@ -150,6 +151,19 @@ export async function getAdminStats() {
     ]),
     SellerApplication.countDocuments({ status: "pending" }),
     Order.aggregate([
+      {
+        $group: {
+          _id: {
+            year: { $year: "$createdAt" },
+            month: { $month: "$createdAt" },
+          },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { "_id.year": -1, "_id.month": -1 } },
+      { $limit: 12 },
+    ]),
+    Listing.aggregate([
       {
         $group: {
           _id: {
@@ -196,6 +210,11 @@ export async function getAdminStats() {
     totalRevenue: revenueResult[0]?.total ?? 0,
     pendingApplications,
     monthlyOrders: monthlyOrders.map((m) => ({
+      year: m._id.year,
+      month: m._id.month,
+      count: m.count,
+    })),
+    monthlyListings: monthlyListings.map((m) => ({
       year: m._id.year,
       month: m._id.month,
       count: m.count,

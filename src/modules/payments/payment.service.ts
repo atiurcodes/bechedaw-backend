@@ -1,6 +1,7 @@
 import Stripe from "stripe"
-import { isValidObjectId } from "mongoose"
+import { isValidObjectId, Types } from "mongoose"
 import { env } from "../../config/env.js"
+import { getMongoDb } from "../../config/db.js"
 import { Listing } from "../listings/listing.model.js"
 import { Order } from "../orders/order.model.js"
 import { Payment } from "./payment.model.js"
@@ -281,11 +282,23 @@ export async function getMyPayments(userId: string) {
 
 export async function queryAllPayments(params: {
   status?: string
+  search?: string
   page: number
   limit: number
 }) {
   const filter: Record<string, unknown> = {}
   if (params.status) filter.status = params.status
+
+  if (params.search) {
+    const term = params.search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const clauses: Record<string, unknown>[] = [
+      { transactionId: { $regex: term, $options: "i" } },
+    ]
+    if (isValidObjectId(params.search.trim())) {
+      clauses.push({ orderId: new Types.ObjectId(params.search.trim()) })
+    }
+    filter.$or = clauses
+  }
 
   const [payments, total] = await Promise.all([
     Payment.find(filter)
@@ -297,8 +310,36 @@ export async function queryAllPayments(params: {
     Payment.countDocuments(filter),
   ])
 
+  // Payments store raw user ids — resolve buyer/seller names for display.
+  const db = getMongoDb()
+  const userIds = [
+    ...new Set(payments.flatMap((p) => [p.buyerId, p.sellerId])),
+  ]
+  const objectIds = userIds
+    .filter((id) => isValidObjectId(id))
+    .map((id) => new Types.ObjectId(id))
+  const users = objectIds.length
+    ? await db
+        .collection("user")
+        .find({ _id: { $in: objectIds } })
+        .project({ name: 1, email: 1 })
+        .toArray()
+    : []
+  const userMap = new Map(
+    users.map((u) => [
+      String(u._id),
+      { name: u.name, email: u.email },
+    ])
+  )
+
+  const data = payments.map((p) => ({
+    ...p,
+    buyerId: userMap.get(String(p.buyerId)) ?? p.buyerId,
+    sellerId: userMap.get(String(p.sellerId)) ?? p.sellerId,
+  }))
+
   return {
-    payments,
+    payments: data,
     meta: {
       page: params.page,
       limit: params.limit,

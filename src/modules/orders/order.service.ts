@@ -1,5 +1,6 @@
 import { isValidObjectId } from "mongoose"
 import { Listing } from "../listings/listing.model.js"
+import { Payment } from "../payments/payment.model.js"
 import { Order } from "./order.model.js"
 import type { CreateOrderInput } from "./order.validation.js"
 
@@ -200,6 +201,13 @@ export async function updateOrderStatus(
   if (status === "cancelled" || status === "refunded") {
     if (order.paymentStatus === "paid") {
       order.paymentStatus = "refunded"
+
+      // Reflect the refund in the payments ledger so transaction
+      // history stays consistent with the order state.
+      await Payment.updateOne(
+        { orderId: order._id, status: "paid" },
+        { $set: { status: "refunded" } }
+      )
     }
   }
 
