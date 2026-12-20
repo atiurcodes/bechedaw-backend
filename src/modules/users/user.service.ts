@@ -73,6 +73,7 @@ export async function toggleWishlist(
 export async function queryUsers(params: {
   search?: string
   role?: string
+  sellerStatus?: string
   page: number
   limit: number
 }) {
@@ -80,6 +81,7 @@ export async function queryUsers(params: {
   const filter: Record<string, unknown> = {}
 
   if (params.role) filter.role = params.role
+  if (params.sellerStatus) filter.sellerStatus = params.sellerStatus
 
   if (params.search) {
     const regex = new RegExp(escapeRegex(params.search), "i")
@@ -98,6 +100,7 @@ export async function queryUsers(params: {
           role: 1,
           sellerStatus: 1,
           isBanned: 1,
+          businessName: 1,
           createdAt: 1,
           image: 1,
         },
@@ -118,6 +121,38 @@ export async function queryUsers(params: {
       totalPages: Math.max(1, Math.ceil(total / params.limit)),
     },
   }
+}
+
+export async function getUserDetails(userId: string) {
+  const db = getMongoDb()
+
+  if (!ObjectId.isValid(userId)) {
+    return null
+  }
+
+  const user = await db
+    .collection("user")
+    .findOne(
+      { $or: [{ id: userId }, { _id: new ObjectId(userId) }] },
+      {
+        projection: {
+          name: 1,
+          email: 1,
+          role: 1,
+          sellerStatus: 1,
+          isBanned: 1,
+          emailVerified: 1,
+          createdAt: 1,
+          image: 1,
+          phone: 1,
+          businessName: 1,
+          businessDescription: 1,
+        },
+      }
+    )
+
+  if (!user) return null
+  return { ...user, _id: String(user._id) }
 }
 
 export async function toggleUserBan(userId: string, banned: boolean) {

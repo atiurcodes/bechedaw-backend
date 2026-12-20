@@ -220,6 +220,8 @@ export async function queryAdminOrders(params: {
   status?: string
   paymentStatus?: string
   search?: string
+  buyerId?: string
+  sellerId?: string
   page: number
   limit: number
 }) {
@@ -227,6 +229,8 @@ export async function queryAdminOrders(params: {
 
   if (params.status) filter.status = params.status
   if (params.paymentStatus) filter.paymentStatus = params.paymentStatus
+  if (params.buyerId) filter.buyerId = params.buyerId
+  if (params.sellerId) filter.sellerId = params.sellerId
 
   if (params.search) {
     const regex = new RegExp(

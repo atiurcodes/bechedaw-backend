@@ -63,6 +63,10 @@ export async function getUsers(
           : undefined,
       role:
         typeof req.query.role === "string" ? req.query.role : undefined,
+      sellerStatus:
+        typeof req.query.sellerStatus === "string"
+          ? req.query.sellerStatus
+          : undefined,
       page,
       limit,
     })
@@ -72,6 +76,27 @@ export async function getUsers(
       data: result.users,
       meta: result.meta,
     })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function getUserDetails(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const user = await userService.getUserDetails(String(req.params.id))
+
+    if (!user) {
+      res
+        .status(404)
+        .json({ success: false, message: "User not found" })
+      return
+    }
+
+    res.status(200).json({ success: true, data: user })
   } catch (error) {
     next(error)
   }

@@ -171,6 +171,14 @@ export async function getAdminOrders(
         typeof req.query.search === "string"
           ? req.query.search.trim()
           : undefined,
+      buyerId:
+        typeof req.query.buyerId === "string"
+          ? req.query.buyerId.trim()
+          : undefined,
+      sellerId:
+        typeof req.query.sellerId === "string"
+          ? req.query.sellerId.trim()
+          : undefined,
       page,
       limit,
     })

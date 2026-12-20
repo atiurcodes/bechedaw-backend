@@ -47,4 +47,12 @@ router.patch(
   userController.promoteUserToSeller
 )
 
+// Static paths above (/wishlist) must precede /:id
+router.get(
+  "/:id",
+  authenticate,
+  authorize("admin"),
+  userController.getUserDetails
+)
+
 export default router
