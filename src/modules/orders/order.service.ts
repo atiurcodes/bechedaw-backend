@@ -1,6 +1,7 @@
 import { isValidObjectId } from "mongoose"
 import { Listing } from "../listings/listing.model.js"
 import { Payment } from "../payments/payment.model.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { Order } from "./order.model.js"
 import type { CreateOrderInput } from "./order.validation.js"
 
@@ -51,6 +52,14 @@ export async function createOrder(
     status: "pending",
     paymentStatus: "unpaid",
     shippingAddress: input.shippingAddress,
+  })
+
+  await notifyUser({
+    userId: listing.sellerId,
+    type: "order_placed",
+    title: "New order received",
+    message: `A buyer placed an order for "${listing.title}" (?${listing.price}).`,
+    relatedId: String(order._id),
   })
 
   return { created: true as const, order }
@@ -212,6 +221,25 @@ export async function updateOrderStatus(
   }
 
   await order.save()
+
+  if (status === "shipped" || status === "delivered" || status === "refunded") {
+    await notifyUser({
+      userId: order.buyerId,
+      type: "order_status",
+      title: `Order ${status}`,
+      message: `Your order #${String(order._id).slice(-6)} has been marked as ${status}.`,
+      relatedId: String(order._id),
+    })
+  }
+  if (status === "delivered" || status === "cancelled") {
+    await notifyUser({
+      userId: order.sellerId,
+      type: "order_status",
+      title: `Order ${status}`,
+      message: `Order #${String(order._id).slice(-6)} was marked as ${status}.`,
+      relatedId: String(order._id),
+    })
+  }
 
   return { updated: true as const, order }
 }

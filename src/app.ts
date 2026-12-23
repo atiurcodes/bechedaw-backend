@@ -15,6 +15,7 @@ import orderRoutes from "./modules/orders/order.routes.js"
 import reviewRoutes from "./modules/reviews/review.routes.js"
 import analyticsRoutes from "./modules/analytics/analytics.routes.js"
 import userRoutes from "./modules/users/user.routes.js"
+import notificationRoutes from "./modules/notifications/notification.routes.js"
 import paymentRoutes, {
   stripeWebhookHandler,
 } from "./modules/payments/payment.routes.js"
@@ -70,6 +71,7 @@ app.use("/api/orders", orderRoutes)
 app.use("/api/reviews", reviewRoutes)
 app.use("/api/analytics", analyticsRoutes)
 app.use("/api/users", userRoutes)
+app.use("/api/notifications", notificationRoutes)
 app.use("/api/payments", paymentRoutes)
 
 app.use((_req: Request, res: Response) => {

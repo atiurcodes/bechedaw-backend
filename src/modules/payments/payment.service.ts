@@ -4,6 +4,7 @@ import { env } from "../../config/env.js"
 import { getMongoDb } from "../../config/db.js"
 import { Listing } from "../listings/listing.model.js"
 import { Order } from "../orders/order.model.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { Payment } from "./payment.model.js"
 
 let stripeClient: Stripe | null = null
@@ -155,6 +156,23 @@ async function fulfillPaidSession(session: Stripe.Checkout.Session) {
       order.status = "confirmed"
     }
     await order.save()
+
+    await Promise.all([
+      notifyUser({
+        userId: order.buyerId,
+        type: "payment_success",
+        title: "Payment successful",
+        message: `Your payment of ?${order.amount} for order #${String(order._id).slice(-6)} was confirmed.`,
+        relatedId: String(order._id),
+      }),
+      notifyUser({
+        userId: order.sellerId,
+        type: "payment_success",
+        title: "Order payment confirmed",
+        message: `Payment received for order #${String(order._id).slice(-6)}. You can now ship the item.`,
+        relatedId: String(order._id),
+      }),
+    ])
   }
 
   // Cancelled orders keep their status (admin handles the refund), so only

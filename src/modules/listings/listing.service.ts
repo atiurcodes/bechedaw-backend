@@ -1,6 +1,7 @@
 import type { SortOrder } from "mongoose"
 import { isValidObjectId } from "mongoose"
 import { Category } from "../categories/category.model.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { Listing } from "./listing.model.js"
 import type {
   CreateListingInput,
@@ -243,11 +244,26 @@ export async function adminUpdateListingStatus(
   id: string,
   status: "active" | "approved" | "rejected"
 ) {
-  return Listing.findByIdAndUpdate(
+  const updated = await Listing.findByIdAndUpdate(
     id,
     { status },
     { new: true, runValidators: true }
   ).lean()
+
+  if (updated) {
+    const isApproved = status === "active" || status === "approved"
+    await notifyUser({
+      userId: updated.sellerId,
+      type: "listing_status",
+      title: isApproved ? "Listing approved" : "Listing rejected",
+      message: isApproved
+        ? `Your listing "${updated.title}" has been approved and is now live.`
+        : `Your listing "${updated.title}" was rejected by moderation.`,
+      relatedId: String(updated._id),
+    })
+  }
+
+  return updated
 }
 
 export async function adminToggleFeatureListing(

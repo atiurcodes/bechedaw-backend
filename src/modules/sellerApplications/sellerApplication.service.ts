@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb"
 import { getMongoDb } from "../../config/db.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { SellerApplication } from "./sellerApplication.model.js"
 import type { CreateSellerApplicationInput } from "./sellerApplication.validation.js"
 
@@ -73,6 +74,14 @@ export async function reviewApplication(
         },
       }
     )
+
+    await notifyUser({
+      userId: application.userId,
+      type: "seller_application",
+      title: "Seller application approved",
+      message: `Congratulations! Your seller application for "${application.businessName}" has been approved.`,
+      relatedId: String(application._id),
+    })
   } else {
     await db.collection("user").updateOne(
       { $or: userFilters },
@@ -82,6 +91,14 @@ export async function reviewApplication(
         },
       }
     )
+
+    await notifyUser({
+      userId: application.userId,
+      type: "seller_application",
+      title: "Seller application rejected",
+      message: `Your seller application for "${application.businessName}" was rejected. You may update your details and reapply.`,
+      relatedId: String(application._id),
+    })
   }
 
   return { updated: true as const, application }
