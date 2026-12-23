@@ -128,6 +128,7 @@ export async function getAdminStats() {
     monthlyOrders,
     monthlyListings,
     topCategories,
+    sellerApplicationTrends,
   ] = await Promise.all([
     db.collection("user").countDocuments(),
     db.collection("user").countDocuments({ role: "seller" }),
@@ -194,6 +195,39 @@ export async function getAdminStats() {
       { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
       { $project: { _id: 0, name: "$category.name", count: 1 } },
     ]),
+    SellerApplication.aggregate([
+      {
+        $group: {
+          _id: {
+            year: { $year: "$createdAt" },
+            month: { $month: "$createdAt" },
+          },
+          total: { $sum: 1 },
+          approved: {
+            $sum: { $cond: [{ $eq: ["$status", "approved"] }, 1, 0] },
+          },
+          rejected: {
+            $sum: { $cond: [{ $eq: ["$status", "rejected"] }, 1, 0] },
+          },
+          pending: {
+            $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
+          },
+        },
+      },
+      { $sort: { "_id.year": -1, "_id.month": -1 } },
+      { $limit: 12 },
+      {
+        $project: {
+          _id: 0,
+          year: "$_id.year",
+          month: "$_id.month",
+          total: 1,
+          approved: 1,
+          rejected: 1,
+          pending: 1,
+        },
+      },
+    ]),
   ])
 
   return {
@@ -220,5 +254,6 @@ export async function getAdminStats() {
       count: m.count,
     })),
     topCategories,
+    sellerApplicationTrends,
   }
 }
