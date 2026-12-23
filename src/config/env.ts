@@ -31,4 +31,7 @@ export const env = {
   STRIPE_CURRENCY: (
     process.env.STRIPE_CURRENCY ?? "bdt"
   ).toLowerCase(),
+  // Gemini API key lives strictly on the backend.
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY ?? "",
+  GEMINI_MODEL: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
 } as const

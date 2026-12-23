@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType } from "mongoose"
+import mongoose, { Schema, model, type InferSchemaType } from "mongoose"
 
 const notificationSchema = new Schema(
   {
@@ -49,5 +49,5 @@ notificationSchema.index({ userId: 1, createdAt: -1 })
 export type NotificationDocument = InferSchemaType<typeof notificationSchema>
 
 export const Notification =
-  models.Notification ||
+  mongoose.models.Notification ||
   model("Notification", notificationSchema, "notifications")
