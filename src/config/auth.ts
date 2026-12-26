@@ -34,6 +34,11 @@ function createAuthInstance() {
       // the state cookie across top-level navigation; state is still verified
       // against MongoDB's verification collection.
       skipStateCookieCheck: true,
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google"],
+        requireLocalEmailVerified: false,
+      },
     },
     user: {
       additionalFields: {
