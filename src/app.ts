@@ -29,6 +29,7 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    exposedHeaders: ["set-auth-token"],
   })
 )
 
@@ -57,6 +58,14 @@ app.post(
 )
 
 app.use(express.json())
+
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "Bechedaw API is running",
+    health: "/api/health",
+  })
+})
 
 app.get("/api/health", (_req: Request, res: Response) => {
   res.status(200).json({

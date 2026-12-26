@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
-import { jwt } from "better-auth/plugins"
+import { bearer, jwt } from "better-auth/plugins"
 import { getMongoClient, getMongoDb } from "./db.js"
 import { env } from "./env.js"
 
@@ -86,13 +86,14 @@ function createAuthInstance() {
         },
       },
     },
-    plugins: [jwt()],
+    plugins: [jwt(), bearer()],
     advanced: {
       defaultCookieAttributes:
-        env.NODE_ENV === "production"
+        (env.NODE_ENV === "production" || process.env.VERCEL === "1")
           ? {
               sameSite: "none",
               secure: true,
+              partitioned: true,
             }
           : undefined,
     },
