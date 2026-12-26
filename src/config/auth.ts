@@ -29,6 +29,12 @@ function createAuthInstance() {
             },
           }
         : undefined,
+    account: {
+      // Cross-domain frontend -> backend OAuth redirects do not reliably carry
+      // the state cookie across top-level navigation; state is still verified
+      // against MongoDB's verification collection.
+      skipStateCookieCheck: true,
+    },
     user: {
       additionalFields: {
         role: {
@@ -98,11 +104,10 @@ function createAuthInstance() {
     plugins: [jwt(), bearer()],
     advanced: {
       defaultCookieAttributes:
-        (env.NODE_ENV === "production" || process.env.VERCEL === "1")
+        env.NODE_ENV === "production" || process.env.VERCEL === "1"
           ? {
               sameSite: "none",
               secure: true,
-              partitioned: true,
             }
           : undefined,
     },
