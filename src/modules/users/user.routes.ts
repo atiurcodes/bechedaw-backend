@@ -11,6 +11,10 @@ const updateBanSchema = z.object({
   isBanned: z.boolean(),
 })
 
+const updateSellerStatusSchema = z.object({
+  sellerStatus: z.enum(["approved", "rejected"]),
+})
+
 // Wishlist (any authenticated user)
 router.get(
   "/wishlist",
@@ -67,6 +71,14 @@ router.patch(
   authenticate,
   authorize("admin"),
   userController.promoteUserToSeller
+)
+
+router.patch(
+  "/:id/seller-status",
+  authenticate,
+  authorize("admin"),
+  validateBody(updateSellerStatusSchema),
+  userController.updateSellerStatus
 )
 
 // Static paths above (/wishlist) must precede /:id

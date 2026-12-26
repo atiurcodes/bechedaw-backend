@@ -216,3 +216,39 @@ export async function promoteUserToSeller(
     next(error)
   }
 }
+
+export async function updateSellerStatus(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const result = await userService.updateSellerStatus(
+      String(req.params.id),
+      req.body.sellerStatus
+    )
+
+    if (!result.updated) {
+      res
+        .status(result.reason === "INVALID_ID" ? 400 : 404)
+        .json({
+          success: false,
+          message:
+            result.reason === "INVALID_ID"
+              ? "Invalid user ID"
+              : "Seller not found",
+        })
+      return
+    }
+
+    res.status(200).json({
+      success: true,
+      message:
+        req.body.sellerStatus === "approved"
+          ? "Seller approved successfully"
+          : "Seller rejected successfully",
+    })
+  } catch (error) {
+    next(error)
+  }
+}

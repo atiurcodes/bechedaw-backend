@@ -1,6 +1,7 @@
 import { getMongoDb } from "../../config/db.js"
 import { ObjectId } from "mongodb"
 import { Listing } from "../listings/listing.model.js"
+import { notifyUser } from "../notifications/notification.service.js"
 import { Order } from "../orders/order.model.js"
 
 function escapeRegex(value: string): string {
@@ -297,6 +298,51 @@ export async function promoteToSeller(userId: string) {
   if (result.matchedCount === 0) {
     return { updated: false as const, reason: "NOT_FOUND" as const }
   }
+
+  return { updated: true as const }
+}
+
+export async function updateSellerStatus(
+  userId: string,
+  sellerStatus: "approved" | "rejected"
+) {
+  const db = getMongoDb()
+
+  if (!ObjectId.isValid(userId)) {
+    return { updated: false as const, reason: "INVALID_ID" as const }
+  }
+
+  const filter = { $or: [{ id: userId }, { _id: new ObjectId(userId) }] }
+  const user = await db.collection("user").findOne(filter, {
+    projection: { _id: 1, id: 1, role: 1 },
+  })
+
+  if (!user) {
+    return { updated: false as const, reason: "NOT_FOUND" as const }
+  }
+
+  await db.collection("user").updateOne(filter, {
+    $set: {
+      role: "seller",
+      sellerStatus,
+      updatedAt: new Date(),
+    },
+  })
+
+  const notifyUserId = String(user.id || user._id)
+  await notifyUser({
+    userId: notifyUserId,
+    type: "seller_application",
+    title:
+      sellerStatus === "approved"
+        ? "Seller account approved"
+        : "Seller account rejected",
+    message:
+      sellerStatus === "approved"
+        ? "Congratulations! Your seller account has been approved. You can now create listings."
+        : "Your seller account request was rejected by an administrator.",
+    relatedId: notifyUserId,
+  })
 
   return { updated: true as const }
 }
