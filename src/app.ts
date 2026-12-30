@@ -43,8 +43,78 @@ app.use(async (_req: Request, _res: Response, next: NextFunction) => {
   }
 })
 
+function appendHashToken(location: string, token: string): string {
+  const [base, existingHash] = location.split("#")
+  const hashParams = new URLSearchParams(existingHash ?? "")
+  hashParams.set("auth_token", token)
+  return `${base}#${hashParams.toString()}`
+}
+
 // Mount Better Auth handler BEFORE express.json()
 app.all("/api/auth/*splat", (req: Request, res: Response, next: NextFunction) => {
+  if (req.path.startsWith("/api/auth/callback/")) {
+    const origWriteHead = res.writeHead.bind(res)
+    const origEnd = res.end.bind(res)
+    let tokenAppended = false
+
+    const ensureRedirectToken = (
+      statusCode: number,
+      headersObj?: Record<string, unknown>
+    ) => {
+      if (tokenAppended || res.headersSent) return
+      if (statusCode < 300 || statusCode >= 400) return
+
+      const rawLocation =
+        headersObj?.location ??
+        headersObj?.Location ??
+        res.getHeader("location")
+      const rawToken =
+        headersObj?.["set-auth-token"] ?? res.getHeader("set-auth-token")
+
+      const location =
+        typeof rawLocation === "string" ? rawLocation : undefined
+      const token = typeof rawToken === "string" ? rawToken : undefined
+
+      if (location && token && location.startsWith(env.CLIENT_URL)) {
+        const nextLocation = appendHashToken(location, token)
+        if (headersObj && "location" in headersObj) {
+          headersObj.location = nextLocation
+        } else if (headersObj && "Location" in headersObj) {
+          headersObj.Location = nextLocation
+        } else {
+          res.setHeader("location", nextLocation)
+        }
+        tokenAppended = true
+      }
+    }
+
+    res.writeHead = ((
+      statusCode: number,
+      statusMessageOrHeaders?: unknown,
+      maybeHeaders?: unknown
+    ) => {
+      const headersObj =
+        typeof statusMessageOrHeaders === "object" &&
+        statusMessageOrHeaders !== null
+          ? (statusMessageOrHeaders as Record<string, unknown>)
+          : typeof maybeHeaders === "object" && maybeHeaders !== null
+            ? (maybeHeaders as Record<string, unknown>)
+            : undefined
+
+      ensureRedirectToken(statusCode, headersObj)
+      return origWriteHead(
+        statusCode,
+        statusMessageOrHeaders as never,
+        maybeHeaders as never
+      )
+    }) as typeof res.writeHead
+
+    res.end = ((...args: Parameters<typeof res.end>) => {
+      ensureRedirectToken(res.statusCode)
+      return origEnd(...args)
+    }) as typeof res.end
+  }
+
   const handler = toNodeHandler(getAuth())
   Promise.resolve(handler(req, res)).catch(next)
 })
